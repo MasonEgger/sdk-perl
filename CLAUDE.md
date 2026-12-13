@@ -24,19 +24,27 @@ committed).
 
 ## Document hierarchy (read in this order)
 
-1. `spec.md` (repo root): the PROJECT-LEVEL spec in the bpe 0.7.1 nine-section
+1. `spec.md` (repo root): the PROJECT-LEVEL spec in the bpe 0.7.9 nine-section
    shape (Starting context, Project overview, Invariants, Available tooling,
    Roadmap / phase log, Goals, Non-goals, Component boundaries, Success
-   criteria), written by `/bpe:retrofit --resync` on 2026-11-12. It is
-   permanent and edited in place; it carries project law, not any one
-   phase's requirements. Its `## Invariants` is the rulebook (prime
-   directive: Temporal-spec semantics first, Perl idioms second; when
-   anything conflicts with the spec, the spec wins). Its `## Roadmap / phase
-   log` indexes the archives below and lists Upcoming and Deferred work.
+   criteria), first written by `/bpe:retrofit --resync` on 2026-11-12 and
+   rebuilt to the 0.7.9 Goals form on 2026-12-13. It is permanent and edited
+   in place; it carries project law, not any one phase's requirements. Its
+   `## Invariants` is the rulebook (prime directive: Temporal-spec semantics
+   first, Perl idioms second; when anything conflicts with the spec, the
+   spec wins). Its `## Goals` opens with a Feature Status table (25 rows,
+   one per feature, with Open Work naming the Upcoming item or issue that
+   touches it) and holds one entry per feature describing current behavior;
+   `Planned (ITEM):` marks behavior an `**Upcoming:**` item will build and
+   `Known gap:` marks a shortfall with its issue. `/bpe:plan` plans by
+   Upcoming item (currently `follow-up closeout`). The checker
+   `check-artifacts.py` in the bpe plugin must exit 0 on spec.md after any
+   edit.
 2. `plan.md` / `todo.md` (repo root): at time of writing these are still the
    COMPLETED issue-closeout plan and tracker (all boxes checked). The next
    `/bpe:plan --archive` moves them into `.ai-sessions/issue-closeout/` and
-   generates the plan for issues #21-#29 and #31. Do not treat them as the
+   generates the plan for the `follow-up closeout` item (issues #21-#29
+   and #31; #32 is the README mTLS doc gap). Do not treat them as the
    current work list until that happens.
 3. `.ai-sessions/<slug>/`: one archived cycle per directory, each with an
    `accomplishment.md` summarizing what landed and what was deferred. Read the
