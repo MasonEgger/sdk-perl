@@ -5,51 +5,59 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this is
 
 A Temporal SDK for Perl, driving the Rust `sdk-core` through its C ABI
-(`temporalio-sdk-core-c-bridge`) via `FFI::Platypus`. **Status: v0.2.0,
-feature-complete, remediated, and at reference-SDK parity. The R1-R97
-remediation and feature-parity cycle (root `spec.md`) is fully implemented and
-merged to main; suites green at 859 tests / 197 files including live
-integration, plus 462 author tests.** v0.1 (Phases 0-5: client, worker,
-sync/async activities, workflows, signals, queries, wait_condition,
-cancellation, continue-as-new, data conversion) and v0.2 (Phases 6-10, spec
-§18-§31: child workflows, updates, external handles, local activities, async
-activity completion, eager start, upsert SA/memo, schedules, Nexus, interceptors
-+ OTel, log forwarding, metric meters, worker versioning, tuner/slot suppliers,
-autoscaling pollers, determinism guard, reset, http_proxy, env-config) are
-implemented and verified live against a dev server: unit, replay, and live
-integration suites green. A multi-agent portfolio review (step-45) plus a
-reference-SDK parity audit against `../sdk-python` found 70 defects and 27
-feature-parity gaps; all 97 landed as R1-R97 via the root `spec.md`/`plan.md`
-cycle (77 TDD steps, one green commit each, completed 2026-07-10). Known
-follow-ups discovered during that run are tracked as GitHub issues #1-#14
-(five defects, seven parity gaps, two doc/cleanup items).
+(`temporalio-sdk-core-c-bridge`) via `FFI::Platypus`. **Status: pre-1.0
+(v0.2 line), feature-complete, remediated, and at reference-SDK parity.
+Suites green at 859 tests / 197 files including live integration, plus 462
+author tests.** v0.1 (client, worker, sync/async activities, workflows,
+signals, queries, wait_condition, cancellation, continue-as-new, data
+conversion) and v0.2 (child workflows, updates, external handles, local
+activities, async activity completion, eager start, upsert SA/memo,
+schedules, Nexus, interceptors + OTel, log forwarding, metric meters, worker
+versioning, tuner/slot suppliers, autoscaling pollers, determinism guard,
+reset, http_proxy, env-config) are implemented and verified live against a dev
+server. Three completed cycles followed: the R1-R97 remediation and parity
+cycle (2026-07-10), the live-hardening phase, and the issue-closeout plus
+F1-F15 frontier-review arc (issues #1-#14 and #18, merged 2026-11-11 via
+PR #30). The open follow-ups are GitHub issues #21-#29 and #31; the project
+direction is to close them and stay pre-1.0 (no 1.0 or CPAN release
+committed).
 
 ## Document hierarchy (read in this order)
 
-1. `spec.md` (repo root): the remediation and feature-parity contract, 97
-   requirements, ALL IMPLEMENTED (R1-R70 are the step-45 verified defects;
-   R71-R97 are reference-SDK parity gaps from the 2026-07-06 audit). The code
-   is held to it; new work beyond it is tracked as GitHub issues (#1-#14 at
-   time of writing). The prime directive (spec §0, inherited from v1):
-   Temporal-spec semantics first, Perl idioms second. When anything conflicts
-   with the spec, the spec wins.
-2. `plan.md` / `todo.md` (repo root): the completed TDD plan and checkbox
-   tracker for R1-R97, 77 steps across 10 phases keyed to the spec's R-ids
-   (merged ranges like `R8-R10` are the spec's Component-Boundaries clusters).
-   All boxes checked as of 2026-07-10.
-3. `.ai-sessions/v1/spec.md`: the archived v1 IMPLEMENTATION contract (the
+1. `spec.md` (repo root): the PROJECT-LEVEL spec in the bpe 0.7.1 nine-section
+   shape (Starting context, Project overview, Invariants, Available tooling,
+   Roadmap / phase log, Goals, Non-goals, Component boundaries, Success
+   criteria), written by `/bpe:retrofit --resync` on 2026-11-12. It is
+   permanent and edited in place; it carries project law, not any one
+   phase's requirements. Its `## Invariants` is the rulebook (prime
+   directive: Temporal-spec semantics first, Perl idioms second; when
+   anything conflicts with the spec, the spec wins). Its `## Roadmap / phase
+   log` indexes the archives below and lists Upcoming and Deferred work.
+2. `plan.md` / `todo.md` (repo root): at time of writing these are still the
+   COMPLETED issue-closeout plan and tracker (all boxes checked). The next
+   `/bpe:plan --archive` moves them into `.ai-sessions/issue-closeout/` and
+   generates the plan for issues #21-#29 and #31. Do not treat them as the
+   current work list until that happens.
+3. `.ai-sessions/<slug>/`: one archived cycle per directory, each with an
+   `accomplishment.md` summarizing what landed and what was deferred. Read the
+   accomplishment first; the archived `spec.md`/`plan.md`/`todo.md` are the
+   raw material. `issue-closeout/` (I1-I18, F1-F15, the source of the open
+   issues), `r1-r97-remediation/` (the 97-requirement parity contract; R1-R70
+   step-45 defects, R71-R97 parity gaps), `live-hardening/` (B0-B13, the 11
+   field-report bugs), and `v1/` below.
+4. `.ai-sessions/v1/spec.md`: the archived v1 IMPLEMENTATION contract (the
    original public API, behavioral contracts, failure modes, `T-*` test IDs).
    Consult it for the baseline behavior a remediation requirement holds the
    code to.
-4. `.ai-sessions/v1/{plan,todo}.md`: TDD steps for v0.1/v0.2 (Phases 0-10, all
+5. `.ai-sessions/v1/{plan,todo}.md`: TDD steps for v0.1/v0.2 (Phases 0-10, all
    complete). `.ai-sessions/live-hardening/{plan,todo}.md`: the completed
    B0-B13 live-hardening phase (fixed the 11 field-report bugs in
    `sdk-perl-issues-from-samples.md`), archived once done.
-5. `.ai-sessions/`: session summaries and `lessons.md`. Read the most
+6. `.ai-sessions/`: session summaries and `lessons.md`. Read the most
    recent summary before starting work; `lessons.md` holds hard-won
    toolchain gotchas (proto sub-message blessing, one-`class :isa`-per-file
    under Future::AsyncAwait on 5.38.2, `Future->call`-vs-`->wrap`, etc.).
-6. `.v0.2-drafts/` (gitignored, scratch): the fuller per-feature rationale,
+7. `.v0.2-drafts/` (gitignored, scratch): the fuller per-feature rationale,
    flagged-decision write-ups, and file:line reference anchors that were
    condensed into spec §18-§31. Consult the matching draft when a v0.2 spec
    section is terse.
@@ -74,22 +82,22 @@ dzil test                       # per-distribution check (alien-core/, alien-per
 - `ALIEN_TEMPORALIO_CORE_SDK_RUST_PATH=$HOME/Code/Temporal/sdk-rust` makes
   `Alien::Temporalio::Core` build from the local tree instead of fetching.
 - Integration tests `skip_all` when the `temporal` dev server (or the env
-  override) is unavailable — a green suite offline is expected.
+  override) is unavailable; a green suite offline is expected.
 
 ### Build & memory guard (MANDATORY for any cargo / Alien / dzil build)
 
 This host has **7.8 GiB RAM**; the kernel OOM killer has killed `rustc` (and
 stray long-lived `claude` sessions) during release builds. An **8 GiB swapfile
 was added 2026-06-25** (swappiness 60), which removes the hard OOM kills and
-the memory-reclaim freezes that made the integration suite flaky (P10.0.7) —
+the memory-reclaim freezes that made the integration suite flaky (P10.0.7),
 but a build that thrashes into swap is slow, so the caps below still apply. For
-EVERY cargo invocation — direct `cargo`, or indirect via `dzil test` / an
-Alien rebuild:
+EVERY cargo invocation (direct `cargo`, or indirect via `dzil test` / an
+Alien rebuild):
 
 - Set `CARGO_BUILD_JOBS=2` to cap peak memory. On a signal/OOM death, retry
   once with `CARGO_BUILD_JOBS=1` before declaring failure.
 - Run builds in the **FOREGROUND** with a generous timeout (up to ~10 min).
-  NEVER background a build — a backgrounded build is orphaned and dies when
+  NEVER background a build: a backgrounded build is orphaned and dies when
   the process exits (this silently lost a build during the v0.1 run). If a
   foreground command times out, re-run it; cargo resumes incrementally.
 - A full c-bridge / shim release build takes several minutes; that is normal.
@@ -97,9 +105,9 @@ Alien rebuild:
 
 ### Shim-touching v0.2 steps (P9.2, P10.3, P10.4, P10.6)
 
-A step that changes the Rust shim (`ext/temporalio-perl-bridge/src/lib.rs`) —
+A step that changes the Rust shim (`ext/temporalio-perl-bridge/src/lib.rs`),
 the log-forwarding 7th trampoline (P10.3), custom metric meters (P10.4),
-custom slot suppliers (P10.6), the Nexus dispatcher (P9.2) — must, after the
+custom slot suppliers (P10.6), the Nexus dispatcher (P9.2), must, after the
 edit: run `cargo test`, regenerate the cbindgen header, and **rebuild the
 installed `Alien::Temporalio::PerlBridge`** so the SDK loads the new symbols
 (the P0.10 precedent). All under the memory guard above.
@@ -121,13 +129,13 @@ Three distributions in one monorepo, layered:
 - `sdk/` (`Temporalio-SDK`) is the Perl SDK. Async surface is
   `Future::AsyncAwait` over `IO::Async`. Workflows run in a custom
   deterministic scheduler (`Temporalio::Workflow::Runner`) that resolves
-  `Temporalio::Workflow::Future`s manually from activation jobs — never
+  `Temporalio::Workflow::Future`s manually from activation jobs, never
   via IO::Async timers. Sync activities run in an `IO::Async::Function`
   fork pool (children must close inherited FDs).
 
 Protobuf is the pure-Perl `Protobuf` distribution
 (github.com/MasonEgger/protobuf-perl): parser-direct over the complete
-vendored proto trees in `sdk/share/proto/` — no `protoc`, no
+vendored proto trees in `sdk/share/proto/`; no `protoc`, no
 `libprotobuf`. Message classes are generated at runtime under
 `Temporalio::Proto::*`.
 
@@ -136,20 +144,20 @@ vendored proto trees in `sdk/share/proto/` — no `protoc`, no
 - Perl floor 5.38.0; `feature 'class'` everywhere with
   `no warnings 'experimental::class';` per file.
 - Test files use Test2::V1 with the explicit preamble
-  `use v5.38; use warnings; use utf8; use Test2::V1;` — V1 does NOT
+  `use v5.38; use warnings; use utf8; use Test2::V1;`; V1 does NOT
   auto-enable strict/warnings/utf8.
 - Dynamic scope across an `await` uses `Syntax::Keyword::Dynamically`,
-  never `local` (Future::AsyncAwait panics — spec §16.1).
+  never `local` (Future::AsyncAwait panics; spec §16.1).
 - Subroutine-attribute handlers obey the four constraints in spec §10.1
   (`:ATTR(CODE,BEGIN)`, handlers in the base class, base declared with
   `class`, `$data` is arrayref-or-undef). `sdk/t/spike/` holds the
-  empirical proofs — don't delete them.
+  empirical proofs; don't delete them.
 - FFI signatures target the C header at the pinned sdk-rust tag
   (`crates/sdk-core-c-bridge/include/temporal-sdk-core-c-bridge.h` in the
   sdk-rust checkout). Bumping the pin requires re-running the
   WorkerOptions echo test (plan P0.10).
 - MUST-match constants (payload encodings, gRPC mappings, retry defaults)
-  are verified against reference SDK source, not from memory — sibling
+  are verified against reference SDK source, not from memory; sibling
   checkouts live at `../sdk-python`, `../sdk-ruby`, `../sdk-rust`,
   `../sdk-typescript`.
 

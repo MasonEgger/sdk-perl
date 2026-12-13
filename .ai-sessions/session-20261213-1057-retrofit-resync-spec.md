@@ -16,6 +16,7 @@
 - Left root `plan.md` and `todo.md` untouched (resync is spec-only); `/bpe:plan --archive` moves them into the archive.
 - Updated the project memory file so the next session knows the retrofit landed and what comes next.
 - On "commit this on a branch": created `retrofit-resync-spec`, confirmed `commit-msg.md` is gitignored, and began the CLAUDE.md commit sequence with this summary.
+- Landed the retrofit as signed commit 6b4e911, then ran `/init` (step 4 of the sequence): rewrote the stale CLAUDE.md status and document-hierarchy block to point at the project-level spec, the archives, and issues #21-#29/#31, and replaced the twelve pre-existing em-dashes. Committed as a second signed commit after the session-summary hook asked for a summary change to accompany it.
 
 ## Prompt Inventory
 
